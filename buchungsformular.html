@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Seite</title>
+<!-- Bewusst schlechtes Beispiel für den Unterricht (Fallszenario RaumFrei, Tag 1 – Einstieg).
+     Alte Testseite eines früheren Dienstleisters der Kessler Logistik GmbH. Fehler sind ABSICHT. -->
+<style>
+  body { margin: 0; background: #e9e9e9; font-family: "Times New Roman", serif; font-size: 12px; color: #9a9a9a; }
+  #wrap { width: 980px; margin: 20px auto; background: #f2f2f2; padding: 18px 30px 40px; }
+  .kopf { background: #ff7a00; color: #ffd9b3; font-size: 26px; font-weight: bold; padding: 14px 18px; font-family: Impact, sans-serif; letter-spacing: 1px; }
+  .unterkopf { color: #b8b8b8; font-size: 11px; margin: 6px 0 22px; }
+  .zeile { margin: 10px 0; }
+  input, select, textarea { border: 1px solid #e0e0e0; background: #f7f7f7; color: #a8a8a8; font-size: 11px; padding: 3px; outline: none; }
+  input:focus, select:focus, textarea:focus { outline: none; }
+  .breit { width: 260px; }
+  .pflicht { border-color: #f3b3b3; }
+  .klein { font-size: 9px; color: #c2c2c2; }
+  .knopf { display: inline-block; padding: 6px 22px; margin-right: 6px; cursor: pointer; user-select: none; font-size: 11px; }
+  .gruen { background: #9fd39f; color: #e8ffe8; }
+  .rot   { background: #f09a9a; color: #ffeaea; }
+  .spalten { display: flex; gap: 40px; }
+  #meldung { margin-top: 18px; font-size: 11px; min-height: 16px; }
+  .fehlerfeld { background: #ffe1e1; border-color: #ff9b9b; }
+  table.raeume { border-collapse: collapse; margin-top: 8px; font-size: 10px; }
+  table.raeume td { padding: 2px 10px; border-bottom: 1px dotted #dcdcdc; }
+  .bild { width: 210px; height: 120px; background: repeating-linear-gradient(45deg,#e3e3e3 0 10px,#ececec 10px 20px); display:flex; align-items:center; justify-content:center; color:#cfcfcf; font-size:10px; }
+  .fuss { margin-top: 40px; font-size: 9px; color: #cfcfcf; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="kopf">RAUMBUCHUNG v0.9 (TEST!!!)</div>
+  <div class="unterkopf">Bitte alle Felder korrekt ausfüllen, sonst geht es nicht. Bei Problemen: Sekretariat anrufen.</div>
+
+  <div class="spalten">
+    <div>
+      <div class="zeile"><input class="breit pflicht" id="f1" placeholder="Name"></div>
+      <div class="zeile"><input class="breit pflicht" id="f2" placeholder="Pers.-Nr."></div>
+      <div class="zeile"><input class="breit pflicht" id="f3" placeholder="TT.MM.JJ"></div>
+      <div class="zeile">
+        <select id="f4" class="pflicht"></select> –
+        <select id="f5" class="pflicht"></select>
+      </div>
+      <div class="zeile">
+        <select id="f6" class="breit pflicht">
+          <option>R01</option><option>R02</option><option>R03</option>
+          <option>R04</option><option>R05</option><option>R06</option>
+        </select>
+      </div>
+      <div class="zeile"><input class="breit" id="f7" placeholder="Anz."></div>
+      <div class="zeile"><textarea class="breit" id="f8" rows="3" placeholder="Bemerkung"></textarea></div>
+      <div class="zeile klein">Felder mit rotem Rand = Pflicht</div>
+
+      <div class="zeile" style="margin-top:18px">
+        <div class="knopf rot" onclick="leeren()">OK</div>
+        <div class="knopf gruen" onclick="buchen()">Abbrechen</div>
+      </div>
+      <div id="meldung"></div>
+    </div>
+
+    <div>
+      <div class="bild">foto_raeume_final2.jpg</div>
+      <table class="raeume">
+        <tr><td>R01</td><td>12</td><td>B/VK</td></tr>
+        <tr><td>R02</td><td>6</td><td>BS</td></tr>
+        <tr><td>R03</td><td>4</td><td>WB</td></tr>
+        <tr><td>R04</td><td>8</td><td>BS/WB</td></tr>
+        <tr><td>R05</td><td>20</td><td>B/VK/MA</td></tr>
+        <tr><td>R06</td><td>6</td><td>BS/VK</td></tr>
+      </table>
+      <div class="klein" style="margin-top:6px">* Legende siehe Handbuch</div>
+    </div>
+  </div>
+
+  <div class="fuss">© Kessler Logistik · Version vom 12.03. · Nicht für den Echtbetrieb</div>
+</div>
+
+<script>
+  // Uhrzeiten im Minutentakt (absichtlich viel zu viele Einträge)
+  ["f4", "f5"].forEach(function (id) {
+    var s = document.getElementById(id);
+    for (var h = 0; h < 24; h++) for (var m = 0; m < 60; m += 5) {
+      var o = document.createElement("option");
+      o.text = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+      s.add(o);
+    }
+  });
+
+  // „Abbrechen“ (grün) bucht, „OK“ (rot) löscht alles – ohne Rückfrage
+  function leeren() {
+    ["f1","f2","f3","f7","f8"].forEach(function (id) { document.getElementById(id).value = ""; });
+    document.getElementById("meldung").textContent = "";
+  }
+
+  function buchen() {
+    var fehler = false;
+    ["f1","f2","f3"].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.classList.remove("fehlerfeld");
+      if (el.value.trim() === "") { el.classList.add("fehlerfeld"); fehler = true; }
+    });
+    if (!/^\d\d\.\d\d\.\d\d$/.test(document.getElementById("f3").value)) {
+      document.getElementById("f3").classList.add("fehlerfeld"); fehler = true;
+    }
+    var m = document.getElementById("meldung");
+    if (fehler) {
+      m.style.color = "#f2b5b5";
+      m.textContent = "Fehler 0x17 – Eingabe ungültig.";
+    } else {
+      m.style.color = "#b7deb7";
+      m.textContent = "Gespeichert.";
+    }
+  }
+</script>
+</body>
+</html>
